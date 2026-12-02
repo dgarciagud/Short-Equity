@@ -37,6 +37,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
+import yfinance as yf
 import pandas as pd
 import requests
 
@@ -307,6 +308,8 @@ def trade_list(df, holdings, n=N_SHORT, max_changes=3, buffer=None, raw_rank=Non
     return out, new
 
 
+MNA_LOOKBACK_DAYS = 180   # any merger filing this recent excludes the name
+MNA_PIN_DAYS = 540        # older filings exclude it only if the price is pinned (pending cash deal, e.g. AES)
 MNA_FORMS = {"DEFM14A", "PREM14A", "DEFM14C", "PREM14C", "SC 14D9", "SC TO-T", "SC 14D9/A", "SC TO-T/A", "425"}
 
 
@@ -325,8 +328,20 @@ def current_members():
     return pd.read_csv(cache)
 
 
-def mna_flags(ciks, since):
-    """Merger / tender-offer filings (target side, or form 425) since `since`, per CIK."""
+def pinned(ticker):
+    """Price pinned to a deal price: 63-day daily vol under 8 % a year (normal S&P 500 stocks: 15-60 %)."""
+    try:
+        px = yf.download(ticker.replace(".", "-"), period="6mo", auto_adjust=True, progress=False)["Close"].squeeze()
+        r = px.pct_change().dropna().iloc[-63:]
+        return len(r) > 40 and r.std() * np.sqrt(252) < 0.08
+    except Exception:
+        return False
+
+
+def mna_flags(ciks, since, tickers=None, pin_since=None):
+    """Merger / tender-offer filings (target side, or form 425) since `since`, per CIK. With
+    `tickers` (cik -> ticker) and `pin_since`, older filings back to `pin_since` also flag the name
+    when its price is pinned (a cash deal still pending; acquirers file the same forms but move)."""
     s = requests.Session()
     s.headers["User-Agent"] = UA
     out = {}
@@ -336,6 +351,10 @@ def mna_flags(ciks, since):
             f = j["filings"]["recent"]
             hits = sorted({fm for fm, d in zip(f["form"], f["filingDate"]) if fm in MNA_FORMS and d >= since})
             out[c] = ", ".join(hits)
+            if not hits and pin_since and tickers is not None and c in tickers:
+                old = sorted({fm for fm, d in zip(f["form"], f["filingDate"]) if fm in MNA_FORMS and d >= pin_since})
+                if old and pinned(tickers[c]):
+                    out[c] = "precio fijado por operación pendiente: " + ", ".join(old)
         except (requests.RequestException, ValueError, KeyError):
             out[c] = "?"
         time.sleep(0.12)
@@ -461,7 +480,9 @@ def main():
     # filter (merger filings, one share too large) BEFORE the sector cap, so an excluded
     # name does not take one of its sector's three places
     pool = df[df.M.notna()].sort_values("M", ascending=False).head(60)
-    flags = mna_flags(pool.cik, (asof - timedelta(days=180)).date().isoformat())
+    flags = mna_flags(pool.cik, (asof - timedelta(days=MNA_LOOKBACK_DAYS)).date().isoformat(),
+                      tickers=dict(zip(pool.cik, pool.index)),
+                      pin_since=(asof - timedelta(days=MNA_PIN_DAYS)).date().isoformat())
     pool = pool.assign(fusiones_SEC=pool.cik.map(flags))
     target = cap_usd * args.gross / N_SHORT
     pool["acciones"] = (target / pool.precio).round().clip(lower=1, upper=args.max_shares).astype(int)

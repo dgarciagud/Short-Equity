@@ -29,7 +29,7 @@ import yfinance as yf
 import data
 import recent_backtest as rb
 from beta_ewmac import VOL_TARGET, forecast
-from live_syy import LIVE, SEC, current_members, download, mna_flags
+from live_syy import LIVE, MNA_LOOKBACK_DAYS, MNA_PIN_DAYS, SEC, current_members, download, mna_flags
 from sector_value import GROUP, VAL
 from sector_hedge import ETF
 
@@ -94,7 +94,9 @@ def value_picks(asof, members, tradable_syms, exclude, n_per_group=3, held=(), b
     sp["puesto_grupo"] = sp.groupby("grupo").V.rank(ascending=False, method="first")
     sp["en_cartera"] = sp.mt5.isin(set(held))
     pool = sp[(sp.puesto_grupo <= max(3 * n_per_group, buffer)) | sp.en_cartera]
-    flags = mna_flags(pool.cik, (pd.Timestamp(asof) - timedelta(days=180)).date().isoformat())
+    flags = mna_flags(pool.cik, (pd.Timestamp(asof) - timedelta(days=MNA_LOOKBACK_DAYS)).date().isoformat(),
+                      tickers=dict(zip(pool.cik, pool.symbol)),
+                      pin_since=(pd.Timestamp(asof) - timedelta(days=MNA_PIN_DAYS)).date().isoformat())
     pool = pool[pool.cik.map(flags) == ""]
     picks = []
     for _, g in pool.sort_values("V", ascending=False).groupby("grupo"):
