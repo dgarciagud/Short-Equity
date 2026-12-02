@@ -711,3 +711,20 @@ Conclusiones:
 - **SYY.** El colchón apenas cambia el resultado. Hasta el puesto 20, lo que se ahorra en costes se pierde en señal. Con un colchón de 20 la rotación baja a algo más de la mitad, con el mismo Sharpe. Con 30, la señal se degrada.
 - **Value.** El colchón mejora la estrategia en los tres subperiodos (Sharpe con B = 8: 1,18 / 0,86 / 1,36, frente a 1,12 / 0,37 / 0,90 con la regla actual). La mejora no viene solo de los costes, sino sobre todo del retorno bruto. Value es una señal lenta: sacar un valor porque baja del 3.º al 4.º puesto es rotar por ruido. El rendimiento sube hasta B ≈ 10 y luego se estabiliza.
 - **Espaciar el rebalanceo (cada 2–3 meses) es peor que un colchón.** Reduce menos la rotación y empeora el Sharpe, sobre todo en value.
+
+### 12.l Segunda versión de la asignación Carver (`src/carver_v2.py`)
+
+Cartera combinada, mensual, 2012-2026, costes de Zero; tamaño máximo que permite el margen del 90 %.
+
+| Variante | Vol. obj. | %/año | Sharpe | DD máx | 2012-16 | 2017-21 | 2022-26 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A. Actual: 40/30/30, sin colchones | 2,30 % | 2,78 | 1,21 | −2,9 % | 1,71 | 0,90 | 1,09 |
+| B. + colchones (SYY 20, value 8) | 2,14 % | 3,12 | 1,46 | −2,0 % | 1,74 | 1,20 | 1,49 |
+| C. B + SYY por inverso de la volatilidad | 2,18 % | 2,69 | 1,23 | −2,2 % | 1,28 | 1,17 | 1,25 |
+| **D. B + pesos 35/35/30** | 2,08 % | 3,12 | **1,50** | −1,8 % | 1,78 | 1,25 | 1,53 |
+| **E. D + reducción por volatilidad ex ante** | 1,93 % | 2,95 | **1,53** | **−1,7 %** | 1,78 | 1,30 | 1,55 |
+
+- **Ponderar los cortos de SYY por el inverso de su volatilidad empeora la estrategia.** El Sharpe de SYY en solitario baja de 0,51 a 0,33. Ese método pone más importe en los cortos de baja volatilidad, que son justo los que menos caen (anomalía de baja volatilidad). Se mantienen los cortos equiponderados, con el aviso de concentración de riesgo.
+- **Se elige E.** Una estrategia solo se reduce (nunca se amplía, por el margen) cuando su volatilidad ex ante (media exponencial de sus rendimientos mensuales, vida media de 6 meses) supera la de diseño.
+- **Tamaños a 1.000.000 USD:** SYY 125.800 USD por pata, value 251.900 USD por pata, beta hasta 144.700 USD. Factores de reducción actuales: SYY 0,76, value 0,97, beta 0,90.
+- `asignacion_carver.csv` incluye ahora la columna `factor_vol`, que `live_portfolio.py` aplica. Se recalcula cada mes con `python carver_v2.py --guardar`. La versión anterior, `carver_allocation.py`, no debe volver a escribir ese fichero.

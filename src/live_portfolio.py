@@ -121,7 +121,8 @@ def main():
     ap.add_argument("--holdings", default=str(data.DATA / "live" / "holdings.csv"))
     args = ap.parse_args()
     stamp = args.asof
-    units = pd.read_csv(data.ROOT / "results" / "recent" / "asignacion_carver.csv", index_col=0).unidades
+    alloc = pd.read_csv(data.ROOT / "results" / "recent" / "asignacion_carver.csv", index_col=0)
+    units = alloc.unidades * alloc.get("factor_vol", 1.0)     # scaled down while ex-ante vol is high
     usd = units * args.capital
     trad = tradable()
 
