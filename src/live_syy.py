@@ -419,6 +419,9 @@ def main():
 
     dx = pd.read_csv(data.DATA / "darwinex" / "spread_history.csv")
     st = dx[(dx.swap_mode == 5) & (dx.contract_size == 1)].set_index("symbol")
+    gone = data.DATA / "darwinex" / "retirados.csv"          # symbols Darwinex removed after the export
+    if gone.exists():
+        st = st.drop(index=set(pd.read_csv(gone).symbol) & set(st.index))
     eurusd = dx.set_index("symbol").last_price.get("EURUSD", 1.1)
     cap_usd = args.capital * (eurusd if args.currency == "EUR" else 1.0)
     sp = current_members()

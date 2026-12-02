@@ -40,7 +40,9 @@ MIN_TRADE = 0.05          # skip a resize smaller than 5 % of the target positio
 
 def tradable():
     d = pd.read_csv(data.DATA / "darwinex" / "symbols_all.csv")
-    return set(d[(d.trade_mode == 4)].symbol)
+    gone = data.DATA / "darwinex" / "retirados.csv"          # symbols Darwinex removed after the export
+    gone = set(pd.read_csv(gone).symbol) if gone.exists() else set()
+    return set(d[(d.trade_mode == 4)].symbol) - gone
 
 
 def live_prices(syms):
