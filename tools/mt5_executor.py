@@ -171,8 +171,11 @@ def main():
     t = pd.read_csv(args.objetivo)
     t["signed"] = t.shares * t.lado.map({"largo": 1, "corto": -1})
     t["symbol"] = t.ticker.map(mt5_symbol)
+    unmapped = set()
     if t.symbol.isna().any():
-        print("Sin símbolo en MT5 (se ignoran):", t.loc[t.symbol.isna(), "ticker"].tolist())
+        miss = t.loc[t.symbol.isna(), "ticker"].tolist()
+        print("AVISO: sin símbolo en MT5, no se toca ninguna posición de estos valores:", miss)
+        unmapped = {m.replace(".", "") for m in miss} | set(miss)
         t = t.dropna(subset=["symbol"])
     for s in t.symbol:
         mt5.symbol_select(s, True)
@@ -180,7 +183,7 @@ def main():
     strategy = t.groupby("symbol").estrategia.first()
 
     cur = positions().groupby("symbol").signed.sum()
-    syms = sorted(set(target.index) | set(cur.index))
+    syms = sorted((set(target.index) | set(cur.index)) - unmapped)
     planned = {}
     # 1-2. close and reduce
     for s in syms:
