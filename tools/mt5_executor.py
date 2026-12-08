@@ -4,6 +4,7 @@ Runs on the Windows computer where MT5 is open and logged in:
     pip install MetaTrader5 pandas
     python mt5_executor.py cartera_objetivo_2026-11-17.csv            # simulation (default)
     python mt5_executor.py cartera_objetivo_2026-11-17.csv --ejecutar # sends the orders
+    python mt5_executor.py cartera_objetivo_2026-11-17.csv --ejecutar --esperar-hasta 15:40  # at a set time
 
 Target file (written every week by src/live_portfolio.py): columns ticker, shares, lado
 (largo|corto) and estrategia. The book is netted by symbol and compared with the open positions:
@@ -156,7 +157,18 @@ def main():
     ap.add_argument("--max-spread-pb", type=float, default=40)
     ap.add_argument("--espera-spread", type=int, default=120, help="seconds")
     ap.add_argument("--terminal", help="ruta de terminal64.exe si hay varios MT5 instalados")
+    ap.add_argument("--esperar-hasta", help="HH:MM (hora local del PC): espera hasta esa hora antes de empezar")
     args = ap.parse_args()
+
+    if args.esperar_hasta:
+        hh, mm = map(int, args.esperar_hasta.split(":"))
+        start = dt.datetime.now().replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if start <= dt.datetime.now():
+            sys.exit(f"La hora {args.esperar_hasta} ya ha pasado hoy.")
+        print(f"Esperando hasta las {start:%H:%M} (no cierres esta ventana ni MT5, y que el PC no se suspenda)...",
+              flush=True)
+        while dt.datetime.now() < start:
+            time.sleep(min(30, max(1, (start - dt.datetime.now()).total_seconds())))
 
     print("Conectando con MT5...", flush=True)
     ok = mt5.initialize(path=args.terminal, timeout=60000) if args.terminal else mt5.initialize(timeout=60000)
