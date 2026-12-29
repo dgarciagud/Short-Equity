@@ -12,7 +12,6 @@ APD,Air Products,Materials,2969
 ABNB,Airbnb,Consumer Discretionary,1559720
 AKAM,Akamai Technologies,Information Technology,1086222
 ALB,Albemarle Corporation,Materials,915913
-ARE,Alexandria Real Estate Equities,Real Estate,1035443
 ALGN,Align Technology,Health Care,1097149
 ALLE,Allegion,Industrials,1579241
 LNT,Alliant Energy,Utilities,352541
@@ -96,6 +95,7 @@ CF,CF Industries,Materials,1324404
 CRL,Charles River Laboratories,Health Care,1100682
 SCHW,Charles Schwab Corporation,Financials,316709
 CHTR,Charter Communications,Communication Services,1091667
+LNG,Cheniere Energy,Energy,3570
 CVX,Chevron Corporation,Energy,93410
 CMG,Chipotle Mexican Grill,Consumer Discretionary,1058090
 CB,Chubb Limited,Financials,896159
@@ -319,7 +319,6 @@ MPWR,Monolithic Power Systems,Information Technology,1280452
 MNST,Monster Beverage,Consumer Staples,865752
 MCO,Moody's Corporation,Financials,1059556
 MS,Morgan Stanley,Financials,895421
-MOS,Mosaic Company (The),Materials,1285785
 MSI,Motorola Solutions,Information Technology,68505
 MSCI,MSCI,Financials,1408198
 NDAQ,"Nasdaq, Inc.",Financials,1120193
@@ -393,6 +392,7 @@ RVTY,Revvity,Health Care,31791
 HOOD,Robinhood Markets,Financials,1783879
 RKT,Rocket Companies,Financials,1805284
 ROK,Rockwell Automation,Industrials,1024478
+ROIV,Roivant Sciences,Health Care,1635088
 ROL,"Rollins, Inc.",Industrials,84839
 ROP,Roper Technologies,Information Technology,882835
 ROST,Ross Stores,Consumer Discretionary,745732

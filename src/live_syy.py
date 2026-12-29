@@ -464,6 +464,11 @@ def main():
     px = YahooFinanceProvider().fetch_batch_ohlcv(syms, start, end, chunk_size=50, delay_seconds=1.0)
     px = px.to_pandas().pivot(index="timestamp", columns="symbol", values="close")
     px.columns = [c.replace("-", ".") for c in px.columns]
+    if px.index.tz is not None:                                       # newer ml4t-data returns UTC dates
+        px.index = px.index.tz_localize(None)
+    px.index = px.index.normalize()
+    if px.index.has_duplicates:
+        px = px.groupby(level=0).last()
     px = px[px.index <= asof]
     me = px.resample("ME").last()
     me = me[me.index < asof.to_period("M").to_timestamp()]          # completed months: t = me[-1]

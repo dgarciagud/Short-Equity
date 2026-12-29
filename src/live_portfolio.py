@@ -144,9 +144,10 @@ def main():
     syy_hold = h[h.estrategia == "SYY"][["ticker", "shares"]]
     tmp = LIVE / f"_holdings_syy_{stamp}.csv"
     syy_hold.to_csv(tmp, index=False)
-    subprocess.run([sys.executable, "live_syy.py", "--asof", stamp, "--capital", str(args.capital), "--currency",
-                    "USD", "--gross", f"{units['SYY']:.4f}", "--holdings", str(tmp)], check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    run = subprocess.run([sys.executable, "live_syy.py", "--asof", stamp, "--capital", str(args.capital), "--currency",
+                    "USD", "--gross", f"{units['SYY']:.4f}", "--holdings", str(tmp)], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f"live_syy.py ha fallado:\n{run.stderr[-3000:]}")
     after = pd.read_csv(LIVE / f"holdings_tras_ordenes_{stamp}.csv")
     tmp.unlink(missing_ok=True)
     syy_names = [t for t in after.ticker if t != "SPY"]
