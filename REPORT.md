@@ -728,3 +728,16 @@ Cartera combinada, mensual, 2012-2026, costes de Zero; tamaño máximo que permi
 - **Se elige E.** Una estrategia solo se reduce (nunca se amplía, por el margen) cuando su volatilidad ex ante (media exponencial de sus rendimientos mensuales, vida media de 6 meses) supera la de diseño.
 - **Tamaños a 1.000.000 USD:** SYY 125.800 USD por pata, value 251.900 USD por pata, beta hasta 144.700 USD. Factores de reducción actuales: SYY 0,76, value 0,97, beta 0,90.
 - `asignacion_carver.csv` incluye ahora la columna `factor_vol`, que `live_portfolio.py` aplica. Se recalcula cada mes con `python carver_v2.py --guardar`. La versión anterior, `carver_allocation.py`, no debe volver a escribir ese fichero.
+
+### 12.m Fuerza relativa en ciberseguridad, cubierta con IGV (`src/cyber_momentum.py`)
+
+Siete valores de Darwinex (PANW, CRWD, FTNT, ZS, OKTA, NET, GEN), rebalanceo mensual, abr-2019 a dic-2026, costes de Zero. Regla fijada antes de mirar: momentum 12-1, 3 mejores, 1:1 con IGV.
+
+| Cartera | %/año | Vol. | Sharpe | DD máx | Sharpe hasta 2025 |
+|---|---:|---:|---:|---:|---:|
+| 3 más fuertes / IGV | 18,8 | 27,1 | 0,69 | −31,6 % | 0,43 |
+| Las 7, sin elegir / IGV | 23,3 | 21,7 | 1,07 | −29,4 % | 0,73 |
+| 3 más débiles / IGV | 25,6 | 24,7 | 1,04 | −29,2 % | 0,80 |
+
+- **La fuerza relativa no aporta.** Elegir los 3 más fuertes queda en el percentil 24 frente a elegir 3 al azar cada mes. Ninguna de las otras ventanas (1, 3, 6, 6-1 y 12 meses) supera a tener las siete.
+- La ventaja de las siete frente a IGV depende mucho de 2026 (+121 %) y está sesgada por supervivencia: solo entran las que hoy siguen cotizando. **Descartada.**
